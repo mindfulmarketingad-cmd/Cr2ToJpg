@@ -1,0 +1,19 @@
+{
+  "name": "cr2tojpg",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "test": "node --test test/cr2.test.js",
+    "verify": "node scripts/verify.mjs"
+  },
+  "dependencies": {
+    "fflate": "^0.8.4",
+    "flashraw": "^0.7.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.2"
+  }
+}

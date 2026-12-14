@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>About CR2toJPG.com | David F.</title>
+    <meta name="description" content="CR2toJPG.com is a free, private Canon CR2 to JPG converter published by David F. Photos are converted in your browser and are not uploaded." />
+    <meta name="author" content="David F." />
+    <link rel="canonical" href="https://cr2tojpg.com/about" />
+    <meta name="theme-color" content="#f3f0e8" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="CR2toJPG.com" />
+    <meta property="og:title" content="About CR2toJPG.com" />
+    <meta property="og:description" content="A free Canon CR2 to JPG converter published by David F. Photos stay on your device." />
+    <meta property="og:url" content="https://cr2tojpg.com/about" />
+    <meta property="og:image" content="https://cr2tojpg.com/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="About CR2toJPG.com" />
+    <meta name="twitter:description" content="A free Canon CR2 to JPG converter published by David F. Photos stay on your device." />
+    <meta name="twitter:image" content="https://cr2tojpg.com/og.png" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="logo" href="/">
+          <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" rx="8" fill="#17241f" />
+            <circle cx="16" cy="16" r="8" fill="none" stroke="#f3f0e8" stroke-width="2" />
+            <circle cx="16" cy="16" r="3" fill="#f3f0e8" />
+          </svg>
+          <span class="word">CR2<span class="mark">to</span>JPG</span>
+        </a>
+        <nav class="nav" aria-label="Primary">
+          <a href="/">Home</a>
+          <a href="/how-to-use">How to Use</a>
+          <a href="/faq">FAQ</a>
+          <a href="/about" aria-current="page">About</a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <section class="prose">
+        <h1>About this converter</h1>
+        <p>CR2toJPG.com is a free converter for Canon CR2 photographs, published by David F. It does one job: turn a CR2 into a JPG without uploading the picture.</p>
+        <p>The site is static. There is no account, and the photo is not stored after you close the tab. The page stays small on purpose so it loads quickly and the converter is ready as soon as you drop a file.</p>
+        <h2>How a CR2 becomes a JPG</h2>
+        <p>A CR2 is a TIFF-style file. Inside it, Canon stores one or more JPEG previews plus the raw sensor image. When the largest preview is full size, the converter copies that JPEG out. It is the picture the camera already made, so the colors match what you saw on the back of the body, and the conversion is nearly instant.</p>
+        <p>If that preview is missing or much smaller than the photo, a raw decoder runs in a Web Worker. The decoder is <a href="https://github.com/ybouane/flashraw" rel="noopener noreferrer">FlashRaw</a>, loaded only for files that need it. It develops the sensor data to sRGB with the as-shot white balance and writes a new JPG. Orientation is applied in either path, so portrait frames are not left on their side.</p>
+        <p>You can convert a batch and download a ZIP. Both the ZIP and the individual files are built on your device. See <a href="/how-to-use">How to Use</a> for the quality settings, and <a href="/privacy">Privacy</a> for what the site does and does not collect.</p>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <nav class="footer-nav" aria-label="Footer">
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
+        </nav>
+        <p>© CR2toJPG.com</p>
+      </div>
+    </footer>
+  </body>
+</html>
