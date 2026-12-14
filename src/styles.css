@@ -10,7 +10,7 @@
   --accent-strong: #084432;
   --accent-tint: #e7f3ee;
   --danger: #8a241c;
-  --max: 960px;
+  --max: 1160px;
   color-scheme: light;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
@@ -109,7 +109,7 @@ main {
 }
 
 .tool {
-  width: min(100% - 32px, 560px);
+  width: min(100% - 32px, var(--max));
   margin: 28px auto 8px;
   text-align: center;
 }
@@ -133,8 +133,8 @@ h1 {
   appearance: none;
   width: 100%;
   margin-top: 18px;
-  min-height: 168px;
-  padding: 26px 18px;
+  min-height: 200px;
+  padding: 32px 24px;
   border: 2px solid var(--accent);
   border-radius: 20px;
   background: var(--paper);
@@ -179,6 +179,16 @@ h1 {
 .pick.hot {
   border-color: var(--accent-strong);
   background: var(--accent-tint);
+}
+
+.tool .setting,
+.tool .extras,
+.tool .options,
+.tool .results,
+.tool .noscript {
+  width: min(100%, 720px);
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .trust {
@@ -230,7 +240,11 @@ h1 {
 }
 
 .page-hero .cta-card {
+  width: min(100vw - 32px, var(--max));
+  max-width: none;
+  margin-left: 50%;
   text-align: center;
+  transform: translateX(-50%);
 }
 
 .band {
@@ -314,6 +328,10 @@ h1 {
 @media (min-width: 1040px) {
   .cards {
     grid-template-columns: repeat(4, 1fr);
+  }
+
+  .cards.features {
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 
