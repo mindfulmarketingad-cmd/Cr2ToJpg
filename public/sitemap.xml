@@ -1,21 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://cr2tojpg.com/</loc>
-  </url>
-  <url>
-    <loc>https://cr2tojpg.com/how-to-use</loc>
-  </url>
-  <url>
-    <loc>https://cr2tojpg.com/faq</loc>
-  </url>
-  <url>
-    <loc>https://cr2tojpg.com/about</loc>
-  </url>
-  <url>
-    <loc>https://cr2tojpg.com/privacy</loc>
-  </url>
-  <url>
-    <loc>https://cr2tojpg.com/terms</loc>
-  </url>
+  <url><loc>https://cr2tojpg.com/</loc></url>
+  <url><loc>https://cr2tojpg.com/how-to-use</loc></url>
+  <url><loc>https://cr2tojpg.com/faq</loc></url>
+  <url><loc>https://cr2tojpg.com/about</loc></url>
+  <url><loc>https://cr2tojpg.com/cr2-to-jpg-mac</loc></url>
+  <url><loc>https://cr2tojpg.com/cr2-to-jpg-windows</loc></url>
+  <url><loc>https://cr2tojpg.com/batch-cr2-to-jpg</loc></url>
+  <url><loc>https://cr2tojpg.com/cr2-to-png</loc></url>
+  <url><loc>https://cr2tojpg.com/privacy</loc></url>
+  <url><loc>https://cr2tojpg.com/terms</loc></url>
 </urlset>

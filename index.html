@@ -19,6 +19,8 @@
     <meta name="twitter:description" content="Convert Canon CR2 files to JPG in your browser. Free, private, and fast. No upload." />
     <meta name="twitter:image" content="https://cr2tojpg.com/og.png" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
     <link rel="stylesheet" href="/src/styles.css" />
     <script type="application/ld+json">
       {
@@ -34,7 +36,14 @@
         "browserRequirements": "Requires JavaScript and a modern browser.",
         "author": { "@type": "Person", "name": "David F." },
         "publisher": { "@type": "Person", "name": "David F." },
-        "image": "https://cr2tojpg.com/og.png"
+        "image": "https://cr2tojpg.com/og.png",
+        "featureList": [
+          "Converts in the browser with no upload",
+          "Uses the full-size camera JPEG when it is present",
+          "Decodes raw sensor data when the preview is small",
+          "JPG, PNG, and WebP output",
+          "Resize, quality, metadata, and batch ZIP"
+        ]
       }
     </script>
   </head>
@@ -63,19 +72,61 @@
         <p class="lede">Turn Canon CR2 photos into JPG files in your browser. Private, free, and ready for a whole batch.</p>
         <button type="button" class="pick" id="pick">
           <span class="pick-title">Select CR2 files</span>
-          <span class="pick-hint">or drop files here</span>
+          <span class="pick-hint">or drop files and folders</span>
         </button>
-        <input id="files" type="file" accept=".cr2,image/x-canon-cr2" multiple hidden />
-        <fieldset class="quality">
-          <legend>JPG quality</legend>
-          <div class="quality-options">
-            <label><input type="radio" name="quality" value="original" checked /> Original</label>
-            <label><input type="radio" name="quality" value="high" /> High</label>
-            <label><input type="radio" name="quality" value="medium" /> Medium</label>
-            <label><input type="radio" name="quality" value="small" /> Smaller</label>
+        <input id="files" type="file" accept=".cr2,.cr3,.crw,.nef,.nrw,.arw,.raf,.dng,.rw2,.orf,.pef,.srw,.raw,.3fr,.fff,.mrw,.erf,image/x-canon-cr2" multiple hidden />
+        <input id="folder-input" type="file" webkitdirectory multiple hidden />
+        <p class="setting" id="setting-summary">JPG · camera quality · full size · location removed</p>
+        <p class="extras">
+          <button type="button" class="text-btn" id="folder">Choose a folder</button>
+          <button type="button" class="text-btn" id="options-toggle" aria-expanded="false" aria-controls="options">Options</button>
+        </p>
+        <div class="options" id="options" hidden>
+          <fieldset>
+            <legend>Format</legend>
+            <div class="choices">
+              <label><input type="radio" name="format" value="jpeg" checked /> JPG</label>
+              <label><input type="radio" name="format" value="png" /> PNG</label>
+              <label><input type="radio" name="format" value="webp" /> WebP</label>
+            </div>
+          </fieldset>
+          <div id="quality-row">
+            <label class="check"><input type="checkbox" id="original" checked /> Use the camera JPEG when it is full size</label>
+            <label class="slider-label" for="quality">JPG quality <output id="quality-out">92</output></label>
+            <input id="quality" type="range" min="50" max="100" value="92" />
+            <p class="hint" id="estimate"></p>
           </div>
-        </fieldset>
-        <p class="note">Nothing is uploaded. Conversion happens on this device.</p>
+          <fieldset>
+            <legend>Resize</legend>
+            <select id="resize-mode">
+              <option value="none">Original size</option>
+              <option value="long">Max long edge</option>
+              <option value="percent">Percentage</option>
+            </select>
+            <div id="resize-extra" hidden>
+              <input id="resize-value" type="number" min="1" max="10000" value="2048" inputmode="numeric" />
+              <div class="presets" id="presets">
+                <button type="button" data-edge="3840">3840</button>
+                <button type="button" data-edge="2048">2048</button>
+                <button type="button" data-edge="1920">1920</button>
+                <button type="button" data-edge="1280">1280</button>
+              </div>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Metadata</legend>
+            <div class="stack">
+              <label><input type="radio" name="metadata" value="no-gps" checked /> Remove location, keep camera info</label>
+              <label><input type="radio" name="metadata" value="keep" /> Keep everything, including location</label>
+              <label><input type="radio" name="metadata" value="strip" /> Remove all metadata</label>
+            </div>
+            <p class="hint">Location is removed by default so a shared JPG does not reveal where the photo was taken. The file still never leaves this device.</p>
+          </fieldset>
+          <label class="slider-label" for="rename">File name</label>
+          <input id="rename" type="text" value="{name}" spellcheck="false" autocomplete="off" />
+          <p class="hint">Use {name}, {n}, and {ext}. Example: trip-{name} becomes trip-IMG_1000.jpg.</p>
+        </div>
+        <p class="note">Nothing is uploaded. You can also drop a folder or paste files.</p>
         <noscript class="noscript">Turn on JavaScript to convert files. The converter still runs only on your device.</noscript>
         <div class="results" id="results" hidden>
           <div class="results-bar">
@@ -89,18 +140,24 @@
         </div>
       </section>
       <section class="prose">
-        <h2>A free CR2 to JPG converter that keeps your photos local</h2>
-        <p>CR2 is the raw file from Canon EOS cameras made before the switch to CR3. It holds the sensor data, the camera settings, and a JPEG preview. This page turns those files into ordinary JPG images you can share, print, or drop into a document.</p>
-        <p>The converter does not upload anything. Your browser reads the CR2 and writes the JPG. That is faster than a server round trip, and the photo never leaves the device. You can convert one file or a batch, then download each JPG or save them together as a ZIP. The steps are spelled out on <a href="/how-to-use">How to Use</a>, and common questions are in the <a href="/faq">FAQ</a>.</p>
-        <h2>Full-size preview first, raw decode when it is needed</h2>
-        <p>Most CR2 files already contain a full-size JPEG that the camera saved. The tool lifts that preview out, which keeps the camera’s colors and finishes almost immediately. Original quality leaves that JPEG untouched, so it is not compressed a second time.</p>
-        <p>Some older cameras only embed a small preview. When the preview is missing or clearly smaller than the photo, the page decodes the raw data in a background thread and exports a full-size JPG in sRGB, using the white balance the camera recorded. Portrait shots are rotated to match the camera’s orientation tag.</p>
-        <h2>Built for large files</h2>
-        <p>A CR2 is often 25–40 MB. The heavy work runs off the main thread, so the page stays usable while a file converts. Choose High, Medium, or Smaller when you want a lighter JPG. Original is the right default when the camera preview is already full size.</p>
+        <h2>What a CR2 file actually is</h2>
+        <p>CR2 is Canon’s raw photo format from the EOS cameras that came before CR3. The file keeps the sensor readings, the white balance and picture style, and a JPEG the camera already baked for its rear screen. That is why a CR2 is often 20–40 MB and why mail, phones, and websites refuse to open it. A JPG is the ordinary image those places expect.</p>
+        <p>This converter reads the CR2 in your browser and writes the JPG there. Nothing is uploaded, there is no account, and there is no watermark. The steps for each computer are on <a href="/cr2-to-jpg-mac">Mac</a> and <a href="/cr2-to-jpg-windows">Windows</a>. Phones are covered in <a href="/how-to-use">How to Use</a>.</p>
+        <h2>Quality, and when there is no extra loss</h2>
+        <p>On most EOS bodies the embedded JPEG is already full size. With camera quality left on, and no resize, that JPEG is saved as-is. It is not compressed a second time, so it matches the camera’s own JPG. Older bodies such as the 350D and 40D only stored a smaller preview. For those, the page develops the raw data to a full-size sRGB JPG with the as-shot white balance, in a background thread.</p>
+        <p>Move the quality slider when you want a lighter file. PNG is lossless and larger, which helps if you will edit again. WebP is the smaller file for the web. Both are under Options, and <a href="/cr2-to-png">CR2 to PNG</a> explains the tradeoff. A whole card of files is described in <a href="/batch-cr2-to-jpg">batch CR2 to JPG</a>.</p>
+        <h2>Location stays off the shared JPG</h2>
+        <p>The default removes GPS location and leaves the camera settings, so a photo you post does not include where it was taken. You can keep everything, or remove all metadata. Either way the picture itself never leaves the device. The <a href="/privacy">privacy policy</a> and <a href="/faq">FAQ</a> spell that out.</p>
       </section>
     </main>
     <footer class="site-footer">
       <div class="footer-inner">
+        <nav class="footer-nav" aria-label="Guides">
+          <a href="/cr2-to-jpg-mac">Mac</a>
+          <a href="/cr2-to-jpg-windows">Windows</a>
+          <a href="/batch-cr2-to-jpg">Batch</a>
+          <a href="/cr2-to-png">PNG</a>
+        </nav>
         <nav class="footer-nav" aria-label="Footer">
           <a href="/privacy">Privacy</a>
           <a href="/terms">Terms</a>

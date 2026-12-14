@@ -5,14 +5,9 @@ import {
   orientedSize,
   slicePreview,
 } from "./lib/cr2.js";
+import { applyJpegMetadata, exifWithoutGps, extractExifTiff, insertExif } from "./lib/jpeg-meta.js";
 import { drawOriented } from "./lib/orient.js";
-
-const QUALITY = {
-  original: 0.92,
-  high: 0.92,
-  medium: 0.82,
-  small: 0.68,
-};
+import { outputSize } from "./lib/resize.js";
 
 self.onmessage = (event) => {
   const message = event.data;
@@ -25,15 +20,14 @@ self.onmessage = (event) => {
 function publicError(error) {
   const message = error instanceof Error ? error.message : "";
   if (
-    message.startsWith("This file") ||
-    message.startsWith("This CR2") ||
+    message.startsWith("This ") ||
     message.startsWith("Could not") ||
     message.startsWith("No ") ||
-    message.startsWith("The embedded")
+    message.startsWith("The ")
   ) {
     return message;
   }
-  return "Could not convert this CR2.";
+  return "Could not convert this file.";
 }
 
 function report(id, progress, phase) {
@@ -41,74 +35,90 @@ function report(id, progress, phase) {
 }
 
 async function convert(message) {
-  const { id, quality } = message;
-  const mode = message.mode === "preview" || message.mode === "raw" ? message.mode : "auto";
   const started = performance.now();
   const bytes = new Uint8Array(message.buffer);
-  report(id, 22, "Reading the CR2");
-  const analysis = analyzeCr2(bytes);
-  if (!analysis.ok) throw new Error("This file is not a Canon CR2.");
+  const options = normalizeOptions(message.options);
+  const id = message.id;
+  report(id, 18, "Reading the file");
 
+  if (message.kind === "raw") {
+    const result = await decodeRaw(id, bytes, options, null);
+    return deliver(id, result, started);
+  }
+
+  const analysis = analyzeCr2(bytes);
+  if (!analysis.ok) throw new Error("This file is named like a CR2, but it is not a Canon CR2.");
+  const source = exifSource(bytes, analysis);
+  const mode = message.mode === "preview" || message.mode === "raw" ? message.mode : "auto";
   const preferPreview = mode === "preview" || (mode === "auto" && analysis.path === "preview");
   let result;
   if (preferPreview) {
     if (!analysis.best) throw new Error("This CR2 has no embedded JPEG preview.");
     try {
-      result = await fromPreview(id, bytes, analysis, quality, "preview");
+      result = await fromPreview(id, bytes, analysis, options, "preview", source);
     } catch (error) {
       if (mode === "preview") throw error;
-      result = await decodeRaw(id, bytes, quality);
+      result = await decodeRaw(id, bytes, options, source);
     }
   } else {
     try {
-      result = await decodeRaw(id, bytes, quality);
+      result = await decodeRaw(id, bytes, options, source);
     } catch (error) {
       const preview = analysis.best;
       const longEdge = preview ? Math.max(preview.width, preview.height) : 0;
       if (mode === "raw" || !preview || longEdge < 800) throw error;
-      result = await fromPreview(id, bytes, analysis, quality, "preview-fallback");
+      result = await fromPreview(id, bytes, analysis, options, "preview-fallback", source);
     }
   }
-
-  const full = own(result.full);
-  const thumb = result.thumb ? own(result.thumb) : null;
-  const transfer = [full.buffer];
-  if (thumb) transfer.push(thumb.buffer);
-  self.postMessage(
-    {
-      type: "result",
-      id,
-      buffer: full,
-      thumb,
-      width: result.width,
-      height: result.height,
-      method: result.method,
-      ms: Math.round(performance.now() - started),
-    },
-    transfer,
-  );
+  const before = beforeThumb(bytes, analysis, result);
+  return deliver(id, { ...result, before }, started);
 }
 
-async function fromPreview(id, bytes, analysis, quality, method) {
-  report(id, 40, "Extracting preview");
+function normalizeOptions(options = {}) {
+  const format = options.format === "png" || options.format === "webp" ? options.format : "jpeg";
+  const resizeMode = options.resize?.mode === "long" || options.resize?.mode === "percent" ? options.resize.mode : "none";
+  const quality = Math.min(1, Math.max(0.5, Number(options.quality) || 0.92));
+  const metadata = options.metadata === "keep" || options.metadata === "strip" ? options.metadata : "no-gps";
+  return {
+    format,
+    original: Boolean(options.original) && format === "jpeg" && resizeMode === "none",
+    quality,
+    resize: { mode: resizeMode, value: Number(options.resize?.value) || 0 },
+    metadata,
+  };
+}
+
+function exifSource(bytes, analysis) {
+  if (!analysis.best) return null;
+  const jpeg = slicePreview(bytes, analysis.best);
+  const tiff = extractExifTiff(jpeg);
+  return tiff;
+}
+
+async function fromPreview(id, bytes, analysis, options, method, exifTiff) {
+  report(id, 36, "Extracting preview");
   const jpeg = slicePreview(bytes, analysis.best);
   const info = inspectJpeg(jpeg, 0, jpeg.length);
   if (!info || info.lossless) throw new Error("The embedded preview could not be read.");
   const orientation = effectiveOrientation(analysis.orientation, info.jpegOrientation);
-  if (quality === "original" && orientation === 1) {
-    report(id, 80, "Preparing preview");
-    const thumb = await thumbFromJpeg(jpeg, 1).catch(() => null);
-    return { full: jpeg, thumb, width: info.width, height: info.height, method };
+  const oriented = orientedSize(info.width, info.height, orientation);
+  const target = outputSize(oriented.width, oriented.height, options.resize);
+  const resized = target.width !== oriented.width || target.height !== oriented.height;
+  const canPass = options.original && orientation === 1 && !resized && options.format === "jpeg";
+  if (canPass) {
+    report(id, 78, "Preparing preview");
+    const full = applyJpegMetadata(jpeg, options.metadata);
+    const thumb = await thumbFromJpeg(full, 1).catch(() => null);
+    return { full, thumb, width: info.width, height: info.height, method, mime: "image/jpeg" };
   }
-  report(id, 72, "Encoding JPG");
+  report(id, 70, "Encoding");
   const bitmap = await bitmapFromJpeg(jpeg);
-  const encoded = await encodeBitmap(bitmap, orientation, QUALITY[quality] ?? 0.92);
+  const encoded = await encodeBitmap(bitmap, orientation, options, exifTiff || extractExifTiff(jpeg));
   return { ...encoded, method };
 }
 
-async function decodeRaw(id, bytes, quality) {
-  report(id, 46, "Loading the RAW decoder");
-  // Loaded only when the embedded preview is missing or too small.
+async function decodeRaw(id, bytes, options, exifTiff) {
+  report(id, 44, "Loading the RAW decoder");
   const { FlashRaw } = await import("flashraw");
   report(id, 58, "Decoding RAW");
   const raw = await FlashRaw.open(bytes);
@@ -129,18 +139,59 @@ async function decodeRaw(id, bytes, quality) {
       chromaNoiseReduction: 0.4,
       highlights: "neutral",
     });
-    const width = frame.width;
-    const height = frame.height;
-    const rgba = new Uint8ClampedArray(width * height * 4);
+    const rgba = new Uint8ClampedArray(frame.width * frame.height * 4);
     rgba.set(frame.data.subarray(0, rgba.length));
     const orientation = frame.orientation >= 2 && frame.orientation <= 8 ? frame.orientation : 1;
     close();
-    report(id, 84, "Encoding JPG");
-    const encoded = await encodeRgba(rgba, width, height, orientation, QUALITY[quality] ?? 0.92);
+    report(id, 84, "Encoding");
+    const bitmap = await createImageBitmap(new ImageData(rgba, frame.width, frame.height));
+    const encoded = await encodeBitmap(bitmap, orientation, options, exifTiff);
     return { ...encoded, method: "raw" };
   } finally {
     close();
   }
+}
+
+async function encodeBitmap(bitmap, orientation, options, exifTiff) {
+  const oriented = orientedSize(bitmap.width, bitmap.height, orientation);
+  const target = outputSize(oriented.width, oriented.height, options.resize);
+  const mime = options.format === "png" ? "image/png" : options.format === "webp" ? "image/webp" : "image/jpeg";
+  let rendered;
+  try {
+    rendered = await render(target.width, target.height, mime, options.format === "png" ? undefined : options.quality, (ctx) => {
+      const scaleX = target.width / oriented.width;
+      const scaleY = target.height / oriented.height;
+      ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
+      drawOriented(ctx, bitmap, orientation);
+    });
+  } catch (error) {
+    if (mime === "image/jpeg") throw error;
+    rendered = await render(target.width, target.height, "image/jpeg", options.quality, (ctx) => {
+      const scaleX = target.width / oriented.width;
+      const scaleY = target.height / oriented.height;
+      ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
+      drawOriented(ctx, bitmap, orientation);
+    });
+  }
+  bitmap.close?.();
+  let full = rendered.bytes;
+  let usedMime = rendered.mime;
+  if (usedMime === "image/jpeg" && options.metadata !== "strip" && exifTiff) {
+    const tiff = options.metadata === "no-gps" ? exifWithoutGps(exifTiff) : exifTiff;
+    full = insertExif(full, tiff);
+  }
+  const thumb = await thumbFromCanvas(rendered.canvas).catch(() => null);
+  return { full, thumb, width: target.width, height: target.height, mime: usedMime };
+}
+
+async function render(width, height, mime, quality, draw) {
+  if (typeof OffscreenCanvas === "undefined") throw new Error("Could not encode an image in this browser.");
+  const canvas = new OffscreenCanvas(width, height);
+  const ctx = canvas.getContext("2d", { alpha: false });
+  draw(ctx);
+  const blob = await canvas.convertToBlob(quality == null ? { type: mime } : { type: mime, quality });
+  if (!blob || (blob.type && blob.type !== mime)) throw new Error("Could not encode this format.");
+  return { canvas, bytes: new Uint8Array(await blob.arrayBuffer()), mime: blob.type || mime };
 }
 
 async function bitmapFromJpeg(jpeg) {
@@ -150,32 +201,6 @@ async function bitmapFromJpeg(jpeg) {
   } catch {
     return createImageBitmap(blob);
   }
-}
-
-async function encodeRgba(rgba, width, height, orientation, quality) {
-  const bitmap = await createImageBitmap(new ImageData(rgba, width, height));
-  return encodeBitmap(bitmap, orientation, quality);
-}
-
-async function encodeBitmap(bitmap, orientation, quality) {
-  const size = orientedSize(bitmap.width, bitmap.height, orientation);
-  const rendered = await renderJpeg(size.width, size.height, (ctx) => {
-    drawOriented(ctx, bitmap, orientation);
-  }, quality);
-  bitmap.close?.();
-  const thumb = await thumbFromCanvas(rendered.canvas).catch(() => null);
-  return { full: rendered.bytes, thumb, width: size.width, height: size.height };
-}
-
-async function renderJpeg(width, height, draw, quality) {
-  if (typeof OffscreenCanvas === "undefined" || typeof createImageBitmap !== "function") {
-    throw new Error("Could not encode a JPG in this browser.");
-  }
-  const canvas = new OffscreenCanvas(width, height);
-  const ctx = canvas.getContext("2d", { alpha: false });
-  draw(ctx);
-  const blob = await canvas.convertToBlob({ type: "image/jpeg", quality });
-  return { canvas, bytes: new Uint8Array(await blob.arrayBuffer()) };
 }
 
 async function thumbFromCanvas(canvas) {
@@ -201,6 +226,39 @@ async function thumbFromJpeg(jpeg, orientation) {
   bitmap.close?.();
   const blob = await canvas.convertToBlob({ type: "image/jpeg", quality: 0.72 });
   return new Uint8Array(await blob.arrayBuffer());
+}
+
+function beforeThumb(bytes, analysis, result) {
+  if (!analysis?.candidates || result.method === "preview") return null;
+  const small = analysis.candidates
+    .filter((item) => !item.lossless && Math.max(item.width, item.height) <= 800 && Math.max(item.width, item.height) >= 80)
+    .sort((a, b) => b.width * b.height - a.width * a.height)[0];
+  if (!small) return null;
+  return bytes.slice(small.offset, small.offset + Math.min(small.length, 400000));
+}
+
+function deliver(id, result, started) {
+  const full = own(result.full);
+  const thumb = result.thumb ? own(result.thumb) : null;
+  const before = result.before ? own(result.before) : null;
+  const transfer = [full.buffer];
+  if (thumb) transfer.push(thumb.buffer);
+  if (before) transfer.push(before.buffer);
+  self.postMessage(
+    {
+      type: "result",
+      id,
+      buffer: full,
+      thumb,
+      before,
+      width: result.width,
+      height: result.height,
+      method: result.method,
+      mime: result.mime || "image/jpeg",
+      ms: Math.round(performance.now() - started),
+    },
+    transfer,
+  );
 }
 
 function own(bytes) {

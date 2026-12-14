@@ -19,6 +19,7 @@
     <meta name="twitter:description" content="Privacy, resolution, orientation, batch downloads, and CR2 versus CR3." />
     <meta name="twitter:image" content="https://cr2tojpg.com/og.png" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="stylesheet" href="/src/styles.css" />
     <script type="application/ld+json">
       {
@@ -104,7 +105,63 @@
             "name": "Do you convert CR3 files?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. CR3 is a newer Canon format with a different structure. This tool converts CR2 files only."
+              "text": "Yes. CR3, CRW, and other common raw files such as NEF, ARW, RAF, and DNG convert in the browser as well. CR2 stays the main path, and a full-size camera JPEG is used whenever the file has one."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does converting CR2 to JPG lose quality?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Not when the camera JPEG is already full size and you leave camera quality on, with no resize. That JPEG is copied out and is not compressed again. A quality below that, a resize, or a raw decode writes a new file, and the slider tells you the tradeoff."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I resize the JPG?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Options includes a max long edge, with presets such as 3840, 2048, 1920, and 1280, or a percentage. Images are never enlarged."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I convert CR2 to PNG or WebP?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. JPG is the default. PNG is lossless and larger. WebP is usually smaller. Choose the format under Options before you add the files."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Will the JPG include where the photo was taken?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Not by default. Location is removed and camera settings are kept. You can keep everything, including GPS, or remove all metadata. The photo is still processed only on your device."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I convert a whole folder?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Drop a folder onto the page or choose Choose a folder. There is no file-count cap. Two files convert at a time so the tab stays responsive. Download all saves a ZIP."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does it work offline?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "After you have opened the site once, you can install it and use the converter without a connection. Photos are still handled only on the device."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I convert CR2 on a phone?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Open the site in Safari or Chrome, then pick the CR2 from Files on iPhone or from your gallery or file app on Android. Very large raw decodes need free memory, so convert those a few at a time."
             }
           }
         ]
@@ -152,11 +209,31 @@
         <h2>Does it work on a phone?</h2>
         <p>It works in current Chrome, Safari, Firefox, and Edge, on phones and computers. A large raw decode needs enough free memory to hold the photo.</p>
         <h2>Do you convert CR3 files?</h2>
-        <p>No. CR3 is a newer Canon format with a different structure. This tool converts CR2 files only.</p>
+        <p>Yes. CR3, CRW, and other common raw files such as NEF, ARW, RAF, and DNG convert in the browser as well. CR2 stays the main path, and a full-size camera JPEG is used whenever the file has one.</p>
+        <h2>Does converting CR2 to JPG lose quality?</h2>
+        <p>Not when the camera JPEG is already full size and you leave camera quality on, with no resize. That JPEG is copied out and is not compressed again. A quality below that, a resize, or a raw decode writes a new file, and the slider tells you the tradeoff.</p>
+        <h2>Can I resize the JPG?</h2>
+        <p>Yes. Options includes a max long edge, with presets such as 3840, 2048, 1920, and 1280, or a percentage. Images are never enlarged.</p>
+        <h2>Can I convert CR2 to PNG or WebP?</h2>
+        <p>Yes. JPG is the default. PNG is lossless and larger. WebP is usually smaller. Choose the format under Options before you add the files. The <a href="/cr2-to-png">CR2 to PNG</a> page explains when PNG is the better file.</p>
+        <h2>Will the JPG include where the photo was taken?</h2>
+        <p>Not by default. Location is removed and camera settings are kept. You can keep everything, including GPS, or remove all metadata. The photo is still processed only on your device.</p>
+        <h2>Can I convert a whole folder?</h2>
+        <p>Yes. Drop a folder onto the page or choose Choose a folder. There is no file-count cap. Two files convert at a time so the tab stays responsive. Download all saves a ZIP. See <a href="/batch-cr2-to-jpg">batch CR2 to JPG</a> for a full card of photos.</p>
+        <h2>Does it work offline?</h2>
+        <p>After you have opened the site once, you can install it and use the converter without a connection. Photos are still handled only on the device.</p>
+        <h2>How do I convert CR2 on a phone?</h2>
+        <p>Open the site in Safari or Chrome, then pick the CR2 from Files on iPhone or from your gallery or file app on Android. Very large raw decodes need free memory, so convert those a few at a time. Computer steps are on <a href="/cr2-to-jpg-mac">Mac</a> and <a href="/cr2-to-jpg-windows">Windows</a>.</p>
       </section>
     </main>
     <footer class="site-footer">
       <div class="footer-inner">
+        <nav class="footer-nav" aria-label="Guides">
+          <a href="/cr2-to-jpg-mac">Mac</a>
+          <a href="/cr2-to-jpg-windows">Windows</a>
+          <a href="/batch-cr2-to-jpg">Batch</a>
+          <a href="/cr2-to-png">PNG</a>
+        </nav>
         <nav class="footer-nav" aria-label="Footer">
           <a href="/privacy">Privacy</a>
           <a href="/terms">Terms</a>

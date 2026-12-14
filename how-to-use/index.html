@@ -19,6 +19,23 @@
     <meta name="twitter:description" content="Drop Canon CR2 files, choose a JPG quality, and download. Conversion stays on your device." />
     <meta name="twitter:image" content="https://cr2tojpg.com/og.png" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "HowTo",
+        "name": "How to convert CR2 to JPG",
+        "description": "Convert Canon CR2 files to JPG in the browser, with no upload.",
+        "totalTime": "PT1M",
+        "tool": [{ "@type": "HowToTool", "name": "Web browser" }],
+        "step": [
+          { "@type": "HowToStep", "name": "Open the converter", "text": "Open the CR2 to JPG converter on your computer or phone." },
+          { "@type": "HowToStep", "name": "Add CR2 files", "text": "Click Select CR2 files, drop files or a folder, or paste from the clipboard." },
+          { "@type": "HowToStep", "name": "Set options if you need them", "text": "Leave camera quality on for the embedded JPEG, or open Options to set a quality, resize, PNG or WebP, metadata, and file names." },
+          { "@type": "HowToStep", "name": "Download", "text": "Download each JPG, or Download all to save a ZIP built on your device." }
+        ]
+      }
+    </script>
     <link rel="stylesheet" href="/src/styles.css" />
   </head>
   <body>
@@ -45,16 +62,19 @@
         <h1>How to convert CR2 to JPG</h1>
         <p>You can convert a Canon CR2 on a computer or a phone. The file is read in the browser. It is not sent to a server.</p>
         <ol>
-          <li>Open the <a href="/">CR2 to JPG converter</a>.</li>
-          <li>Click <strong>Select CR2 files</strong>, or drop CR2 files anywhere on the page. You can choose more than one.</li>
-          <li>Pick a JPG quality before the file starts, or leave it on Original.</li>
-          <li>Wait for that row to finish. Each file has its own progress.</li>
-          <li>Download a single JPG, or choose <strong>Download all</strong> to save a ZIP of the finished files.</li>
+          <li>Open the <a href="/">CR2 to JPG converter</a> in Chrome, Safari, Firefox, or Edge.</li>
+          <li>Click <strong>Select CR2 files</strong>, drop files or a whole folder, or paste files copied from the file manager.</li>
+          <li>Leave the line under the button as it is, or open <strong>Options</strong> for quality, size, PNG or WebP, metadata, and names.</li>
+          <li>Wait for each row. Two files convert at once, and the summary shows about how long is left.</li>
+          <li>Download one file, or <strong>Download all</strong> for a ZIP created on this device.</li>
         </ol>
+        <h2>On a Mac, a Windows PC, and a phone</h2>
+        <p>On a Mac, drag the files straight out of Finder. The JPG lands in Downloads unless Safari is set to ask. The longer version is <a href="/cr2-to-jpg-mac">CR2 to JPG on Mac</a>. On Windows, drag from File Explorer. See <a href="/cr2-to-jpg-windows">CR2 to JPG on Windows</a> if Photos will not open the CR2.</p>
+        <p>On an iPhone or iPad, use Safari or Chrome, then the Files app or the share sheet to pick the CR2. On Android, Chrome can open files from the card or from Drive once they are on the device. A phone has less memory than a laptop, so convert a huge raw decode a few files at a time. The page can be installed and opened again offline after the first visit.</p>
         <h2>Which quality to pick</h2>
-        <p><strong>Original</strong> keeps the camera’s embedded JPEG exactly as it is, when that preview is already full size. Nothing is compressed again, so this is the best default for newer Canon bodies.</p>
-        <p><strong>High</strong>, <strong>Medium</strong>, and <strong>Smaller</strong> re-save the image. Use them when you want a lighter file for email or the web. High is still visually close to the original. Smaller is for previews and quick sharing.</p>
-        <p>Quality is applied to the next file you add. Files that have already finished stay as they are. Clear the list and add them again if you want a different setting.</p>
+        <p><strong>Camera JPEG</strong>, the default, keeps the embedded JPEG exactly when it is already full size and you are not resizing. Nothing is compressed again.</p>
+        <p>The slider, from 50 to 100, re-saves the image. 90 is still close to the camera file. Lower numbers are for email and the web. The line under the slider estimates the size of a 24-megapixel photo as you move it. PNG ignores the slider because PNG is lossless. WebP uses it.</p>
+        <p>Options apply to files that have not started yet. Clear the list and add the files again to reconvert.</p>
         <h2>What the status line means</h2>
         <p><strong>Full-size preview</strong> means the JPG came from the JPEG the camera stored inside the CR2. That is the fast path, and the colors match the camera’s own JPEG.</p>
         <p><strong>RAW decode</strong> means the embedded preview was missing or too small, so the sensor data was developed in your browser. It takes longer and uses more memory, and the result is a full-size sRGB JPG with the as-shot white balance.</p>
@@ -72,6 +92,12 @@
     </main>
     <footer class="site-footer">
       <div class="footer-inner">
+        <nav class="footer-nav" aria-label="Guides">
+          <a href="/cr2-to-jpg-mac">Mac</a>
+          <a href="/cr2-to-jpg-windows">Windows</a>
+          <a href="/batch-cr2-to-jpg">Batch</a>
+          <a href="/cr2-to-png">PNG</a>
+        </nav>
         <nav class="footer-nav" aria-label="Footer">
           <a href="/privacy">Privacy</a>
           <a href="/terms">Terms</a>

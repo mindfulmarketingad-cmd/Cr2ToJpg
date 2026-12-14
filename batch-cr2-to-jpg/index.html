@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Batch CR2 to JPG | CR2toJPG.com</title>
+    <meta name="description" content="Convert a folder of Canon CR2 files to JPG in one go. No file limit, parallel conversion, a ZIP download, and no upload." />
+    <meta name="author" content="David F." />
+    <link rel="canonical" href="https://cr2tojpg.com/batch-cr2-to-jpg" />
+    <meta name="theme-color" content="#f3f0e8" />
+    <meta property="og:title" content="Batch CR2 to JPG" />
+    <meta property="og:description" content="Convert a whole folder of CR2 files to JPG in the browser and download a ZIP." />
+    <meta property="og:url" content="https://cr2tojpg.com/batch-cr2-to-jpg" />
+    <meta property="og:image" content="https://cr2tojpg.com/og.png" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="logo" href="/"><svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#17241f"/><circle cx="16" cy="16" r="8" fill="none" stroke="#f3f0e8" stroke-width="2"/><circle cx="16" cy="16" r="3" fill="#f3f0e8"/></svg><span class="word">CR2<span class="mark">to</span>JPG</span></a>
+        <nav class="nav" aria-label="Primary"><a href="/">Home</a><a href="/how-to-use">How to Use</a><a href="/faq">FAQ</a><a href="/about">About</a></nav>
+      </div>
+    </header>
+    <main>
+      <section class="prose">
+        <h1>Batch convert CR2 to JPG</h1>
+        <p>A wedding or a match day can be hundreds of CR2 files. The <a href="/">converter</a> takes the folder, shows a row per file, converts two at a time, and packs the finished JPGs into a ZIP. There is no file-count cap and no upload queue, because the work happens on your computer.</p>
+        <h2>How to run a whole card</h2>
+        <ol>
+          <li>Copy the card to a folder on the computer first if the reader is unreliable. A dropped connection mid-file produces a CR2 that cannot be read.</li>
+          <li>Drop that folder on the page, or click Choose a folder. JPG sidecars the camera also wrote are skipped, and the count is shown.</li>
+          <li>Set Options before the rows start if you want a long edge of 2048, a different quality, or names like <code>job-{name}</code>.</li>
+          <li>Leave the tab open. The summary estimates the time left from the files already finished.</li>
+          <li>Click Download all. The ZIP is built locally. JPEG data is stored, not recompressed, so the zip step is quick.</li>
+        </ol>
+        <h2>What is fast, and what is not</h2>
+        <p>Files with a full-size embedded JPEG finish in a fraction of a second each. That is most EOS bodies from the 5D Mark II era onward. Early cameras stored a half-size preview, so those files take a real raw decode, a few seconds each, and use more memory. The row says which path ran.</p>
+        <p>Two decodes run at once. More than that tends to run a laptop out of memory once the frames are 30 megapixels and the CR2s are 40 MB. If a file fails, the message stays on that row and the rest of the batch continues. Download the ones that finished, then retry the failures on their own.</p>
+        <h2>Names, ZIP, and the rest of the shoot</h2>
+        <p>The default name is the original file name with a .jpg ending, so your sequence numbers survive. <code>{n}</code> is a unique number if two files in different folders share a name. The ZIP uses those names.</p>
+        <p>Platform notes: <a href="/cr2-to-jpg-mac">Mac</a> and <a href="/cr2-to-jpg-windows">Windows</a>. If you need lossless files instead of JPG, use <a href="/cr2-to-png">CR2 to PNG</a> before you start the batch.</p>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <nav class="footer-nav" aria-label="Guides"><a href="/cr2-to-jpg-mac">Mac</a><a href="/cr2-to-jpg-windows">Windows</a><a href="/batch-cr2-to-jpg" aria-current="page">Batch</a><a href="/cr2-to-png">PNG</a></nav>
+        <nav class="footer-nav" aria-label="Footer"><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
+        <p>© CR2toJPG.com</p>
+      </div>
+    </footer>
+  </body>
+</html>

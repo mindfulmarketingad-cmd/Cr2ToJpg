@@ -6,7 +6,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4173",
-    "test": "node --test test/cr2.test.js",
+    "test": "node --test test/cr2.test.js test/options.test.js",
     "verify": "node scripts/verify.mjs"
   },
   "dependencies": {
