@@ -11,7 +11,7 @@ A CR2 is a TIFF-style file with JPEG previews plus the raw sensor image.
 3. If the preview is missing or small, [FlashRaw](https://github.com/ybouane/flashraw) (WebAssembly) develops the raw data to sRGB with the as-shot white balance. The decoder is loaded only for that path, inside a Web Worker, so a 25–40 MB file does not freeze the page.
 4. Orientation tags, including mirrors, are applied to the pixels before download.
 
-JPG quality matters when the image is re-encoded. Original leaves a full-size camera JPEG as-is.
+JPG quality matters when the image is re-encoded. Camera quality leaves a full-size camera JPEG as-is. Options cover a quality slider, resize, PNG and WebP, metadata (location removed by default), and output names. Two files convert at once. CR3 and other common raw files are decoded in the browser when they are not CR2.
 
 ## Develop
 

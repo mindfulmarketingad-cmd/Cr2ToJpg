@@ -19,6 +19,7 @@
     <meta name="twitter:description" content="A free Canon CR2 to JPG converter published by David F. Photos stay on your device." />
     <meta name="twitter:image" content="https://cr2tojpg.com/og.png" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="stylesheet" href="/src/styles.css" />
   </head>
   <body>
@@ -43,7 +44,7 @@
     <main>
       <section class="prose">
         <h1>About this converter</h1>
-        <p>CR2toJPG.com is a free converter for Canon CR2 photographs, published by David F. It does one job: turn a CR2 into a JPG without uploading the picture.</p>
+        <p>CR2toJPG.com is a free converter for Canon CR2 photographs, published by David F. It does one job: turn a CR2 into a JPG without uploading the picture. David F. publishes the site and is responsible for what it claims.</p>
         <p>The site is static. There is no account, and the photo is not stored after you close the tab. The page stays small on purpose so it loads quickly and the converter is ready as soon as you drop a file.</p>
         <h2>How a CR2 becomes a JPG</h2>
         <p>A CR2 is a TIFF-style file. Inside it, Canon stores one or more JPEG previews plus the raw sensor image. When the largest preview is full size, the converter copies that JPEG out. It is the picture the camera already made, so the colors match what you saw on the back of the body, and the conversion is nearly instant.</p>
@@ -53,6 +54,12 @@
     </main>
     <footer class="site-footer">
       <div class="footer-inner">
+        <nav class="footer-nav" aria-label="Guides">
+          <a href="/cr2-to-jpg-mac">Mac</a>
+          <a href="/cr2-to-jpg-windows">Windows</a>
+          <a href="/batch-cr2-to-jpg">Batch</a>
+          <a href="/cr2-to-png">PNG</a>
+        </nav>
         <nav class="footer-nav" aria-label="Footer">
           <a href="/privacy">Privacy</a>
           <a href="/terms">Terms</a>
