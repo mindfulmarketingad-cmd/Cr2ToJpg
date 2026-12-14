@@ -4,3 +4,10 @@ dist
 *.cr2
 .vercel
 *.log
+
+*.cr3
+*.crw
+*.nef
+*.arw
+*.dng
+*.raf
