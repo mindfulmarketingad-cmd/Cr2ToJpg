@@ -233,6 +233,90 @@ h1 {
   text-align: center;
 }
 
+.band {
+  width: min(100% - 32px, var(--max));
+  margin: 36px auto 8px;
+}
+
+.band h2 {
+  margin: 0;
+  font-size: clamp(1.45rem, 4vw, 1.85rem);
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.band-intro {
+  margin: 8px auto 0;
+  max-width: 38em;
+  text-align: center;
+  color: var(--muted);
+}
+
+.cards {
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin: 18px 0 0;
+  padding: 0;
+}
+
+.cards li {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px 16px 16px;
+}
+
+.cards h3 {
+  margin: 10px 0 6px;
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.cards p {
+  margin: 0;
+  color: #3a362f;
+  font-size: 0.94rem;
+}
+
+.card-icon {
+  display: block;
+  width: 28px;
+  height: 28px;
+  color: var(--accent);
+}
+
+.steps {
+  counter-reset: step;
+}
+
+.step-num {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--accent-tint);
+  color: var(--accent-strong);
+  font-weight: 700;
+  font-size: 1.15rem;
+}
+
+@media (min-width: 720px) {
+  .cards {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 1040px) {
+  .cards {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
 .setting,
 .extras {
   margin: 12px 0 0;
