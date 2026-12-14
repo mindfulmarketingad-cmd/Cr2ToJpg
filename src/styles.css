@@ -7,6 +7,8 @@
   --button: #17241f;
   --button-hover: #24352e;
   --accent: #0b5c40;
+  --accent-strong: #084432;
+  --accent-tint: #e7f3ee;
   --danger: #8a241c;
   --max: 960px;
   color-scheme: light;
@@ -133,7 +135,7 @@ h1 {
   margin-top: 18px;
   min-height: 168px;
   padding: 26px 18px;
-  border: 1.5px dashed #c9c2b4;
+  border: 2px solid var(--accent);
   border-radius: 20px;
   background: var(--paper);
   color: var(--ink);
@@ -173,14 +175,10 @@ h1 {
 }
 
 .pick:hover,
-.cta-card:hover {
-  border-color: var(--accent);
-  background: #fff;
-}
-
+.cta-card:hover,
 .pick.hot {
-  outline: 3px solid var(--accent);
-  outline-offset: 3px;
+  border-color: var(--accent-strong);
+  background: var(--accent-tint);
 }
 
 .trust {
