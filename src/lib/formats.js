@@ -30,11 +30,14 @@ export function fileExtension(name) {
   return dot >= 0 ? base.slice(dot + 1).toLowerCase() : "";
 }
 
-export function rejectMessage(name) {
+const fill = (text, vars = {}) => text.replace(/\{(\w+)\}/g, (whole, key) => (key in vars ? String(vars[key]) : whole));
+
+// `t` translates an English template and fills in {words}; English by default.
+export function rejectMessage(name, t = fill) {
   const ext = fileExtension(name);
-  if (!ext) return "This file has no extension. Choose a Canon CR2, or another camera raw file such as CR3, NEF, ARW, or DNG.";
+  if (!ext) return t("This file has no extension. Choose a Canon CR2, or another camera raw file such as CR3, NEF, ARW, or DNG.");
   if (ext === "jpg" || ext === "jpeg" || ext === "png" || ext === "webp" || ext === "heic" || ext === "tif" || ext === "tiff") {
-    return `This is already a ${ext.toUpperCase()} image, not a camera raw file. CR2toJPG starts from Canon CR2 (and other raw formats such as CR3).`;
+    return t("This is already a {type} image, not a camera raw file. CR2toJPG starts from Canon CR2 (and other raw formats such as CR3).", { type: ext.toUpperCase() });
   }
-  return `“.${ext}” is not a supported raw photo. This tool converts Canon CR2, and also CR3, CRW, NEF, ARW, RAF, DNG, and other common camera raw files.`;
+  return t("“.{ext}” is not a supported raw photo. This tool converts Canon CR2, and also CR3, CRW, NEF, ARW, RAF, DNG, and other common camera raw files.", { ext });
 }

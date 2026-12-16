@@ -1,19 +1,26 @@
+import { existsSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
+import { PAGES, TRANSLATED, localRoute } from "./scripts/i18n/config.mjs";
 
 const root = dirname(fileURLToPath(import.meta.url));
-const pages = new Set([
-  "/how-to-use",
-  "/faq",
-  "/about",
-  "/privacy",
-  "/terms",
-  "/cr2-to-jpg-mac",
-  "/cr2-to-jpg-windows",
-  "/batch-cr2-to-jpg",
-  "/cr2-to-png",
-]);
+// Every page except the English home, in every language (/faq, /fr, /fr/faq, ...).
+const pages = new Set();
+for (const lang of [{ path: "" }, ...TRANSLATED]) {
+  for (const page of PAGES) {
+    const route = localRoute(lang, page.route);
+    if (route !== "/") pages.add(route);
+  }
+}
+// Translated pages are written by `node scripts/i18n.mjs build` before Vite runs.
+const translatedInputs = {};
+for (const lang of TRANSLATED) {
+  for (const page of PAGES) {
+    const file = resolve(root, lang.path, page.file);
+    if (existsSync(file)) translatedInputs[`${lang.code}_${page.key}`] = file;
+  }
+}
 
 function cleanDirectoryUrls() {
   const rewrite = (req, _res, next) => {
@@ -55,6 +62,7 @@ export default defineConfig({
         windows: resolve(root, "cr2-to-jpg-windows/index.html"),
         batch: resolve(root, "batch-cr2-to-jpg/index.html"),
         png: resolve(root, "cr2-to-png/index.html"),
+        ...translatedInputs,
       },
     },
   },

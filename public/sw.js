@@ -64,7 +64,9 @@ async function networkFirst(request) {
     }
     return response;
   } catch (error) {
-    const cached = (await caches.match(request)) || (await caches.match("/"));
+    // Offline: fall back to the home page in the same language (/fr, /de, ...).
+    const lang = /^\/([a-z]{2})(\/|$)/.exec(new URL(request.url).pathname)?.[1];
+    const cached = (await caches.match(request)) || (lang && (await caches.match(`/${lang}`))) || (await caches.match("/"));
     if (cached) return cached;
     throw error;
   }

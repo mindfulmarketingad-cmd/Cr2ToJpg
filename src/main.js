@@ -1,6 +1,18 @@
 import { estimateBytes } from "./lib/estimate.js";
 import { RAW_EXTENSIONS, fileExtension, rejectMessage } from "./lib/formats.js";
 
+// Translated pages carry their run-time strings in #i18n-ui, keyed by the English text.
+const UI = (() => {
+  try {
+    return JSON.parse(document.getElementById("i18n-ui")?.textContent || "{}");
+  } catch {
+    return {};
+  }
+})();
+function t(text, vars = {}) {
+  return (UI[text] ?? text).replace(/\{(\w+)\}/g, (whole, key) => (key in vars ? String(vars[key]) : whole));
+}
+
 const pick = document.querySelector("#pick");
 const input = document.querySelector("#files");
 const folderInput = document.querySelector("#folder-input");
@@ -155,24 +167,24 @@ function currentOptions() {
 function summaryLine() {
   const options = currentOptions();
   const format = options.format === "png" ? "PNG" : options.format === "webp" ? "WebP" : "JPG";
-  let quality = options.original ? "camera quality" : `quality ${Math.round(options.quality * 100)}`;
-  if (options.format === "png") quality = "lossless";
-  let size = "full size";
-  if (options.resize.mode === "long" && options.resize.value >= 32) size = `${Math.round(options.resize.value)} px`;
+  let quality = options.original ? t("camera quality") : t("quality {quality}", { quality: Math.round(options.quality * 100) });
+  if (options.format === "png") quality = t("lossless");
+  let size = t("full size");
+  if (options.resize.mode === "long" && options.resize.value >= 32) size = t("{pixels} px", { pixels: Math.round(options.resize.value) });
   if (options.resize.mode === "percent") size = `${Math.round(options.resize.value || 100)}%`;
-  const meta = options.metadata === "keep" ? "metadata kept" : options.metadata === "strip" ? "metadata removed" : "location removed";
+  const meta = t(options.metadata === "keep" ? "metadata kept" : options.metadata === "strip" ? "metadata removed" : "location removed");
   return `${format} · ${quality} · ${size} · ${meta}`;
 }
 
 function estimateLine() {
   const options = currentOptions();
-  if (options.original) return "No extra compression when the camera JPEG is already full size.";
+  if (options.original) return t("No extra compression when the camera JPEG is already full size.");
   let pixels = 24_000_000;
   if (options.resize.mode === "percent") pixels *= ((Number(options.resize.value) || 100) / 100) ** 2;
   if (options.resize.mode === "long" && options.resize.value >= 32) pixels *= Math.min(1, options.resize.value / 6000) ** 2;
   const bytes = estimateBytes(pixels, options.format === "png" ? 1 : options.quality, options.format);
   const label = options.format === "png" ? "PNG" : options.format === "webp" ? "WebP" : "JPG";
-  return `About ${formatBytes(bytes)} for a 24-megapixel ${label}.`;
+  return t("About {size} for a 24-megapixel {format}.", { size: formatBytes(bytes), format: label });
 }
 
 function addFiles(fileList) {
@@ -182,12 +194,12 @@ function addFiles(fileList) {
     const ext = fileExtension(file.name);
     if (!RAW_EXTENSIONS.has(ext)) {
       skipped += 1;
-      if (files.length === 1) pushJob(file, rejectMessage(file.name));
+      if (files.length === 1) pushJob(file, rejectMessage(file.name, t));
       continue;
     }
     pushJob(file);
   }
-  skippedNote = skipped > 1 ? `Skipped ${skipped} files that are not camera raw photos.` : "";
+  skippedNote = skipped > 1 ? t("Skipped {count} files that are not camera raw photos.", { count: skipped }) : "";
   if (jobs.size) results.hidden = false;
   updateSummary();
   pump();
@@ -355,12 +367,12 @@ function render(job, patch) {
   status.className = "status";
   if (job.state === "done") {
     const seconds = (job.ms / 1000).toFixed(job.ms < 1000 ? 2 : 1);
-    status.textContent = `${METHOD[job.method] || "Converted"} · ${job.width}×${job.height} · ${formatBytes(job.blob.size)} · ${seconds}s`;
+    status.textContent = `${t(METHOD[job.method] || "Converted")} · ${job.width}×${job.height} · ${formatBytes(job.blob.size)} · ${t("{seconds}s", { seconds })}`;
   } else if (job.state === "error") {
     status.classList.add("is-error");
-    status.textContent = job.phase;
+    status.textContent = t(job.phase);
   } else {
-    status.textContent = `${job.phase} · ${formatBytes(job.file.size)}`;
+    status.textContent = `${t(job.phase)} · ${formatBytes(job.file.size)}`;
   }
   body.append(status);
 
@@ -379,7 +391,7 @@ function render(job, patch) {
     link.className = "download";
     link.href = job.url;
     link.download = job.downloadName;
-    link.textContent = "Download";
+    link.textContent = t("Download");
     body.append(link);
   }
   row.append(body);
@@ -389,9 +401,9 @@ function figure(url, caption) {
   const item = document.createElement("figure");
   const img = document.createElement("img");
   img.src = url;
-  img.alt = caption === "Before" ? "Camera preview" : "Converted preview";
+  img.alt = t(caption === "Before" ? "Camera preview" : "Converted preview");
   const label = document.createElement("figcaption");
-  label.textContent = caption;
+  label.textContent = t(caption);
   item.append(img, label);
   return item;
 }
@@ -400,9 +412,9 @@ function updateSummary() {
   const all = [...jobs.values()];
   const done = all.filter((job) => job.state === "done");
   const pending = all.filter((job) => job.state === "queued" || job.state === "working");
-  let text = `${done.length} of ${all.length} ready`;
+  let text = t("{done} of {total} ready", { done: done.length, total: all.length });
   const eta = estimateEta(pending);
-  if (eta) text += ` · about ${eta} left`;
+  if (eta) text += ` · ${t("about {eta} left", { eta })}`;
   if (skippedNote) text += ` · ${skippedNote}`;
   summary.textContent = text;
   zipButton.hidden = done.length === 0;
@@ -416,9 +428,9 @@ function estimateEta(pending) {
   if (!bytes || !ms) return "";
   const remain = pending.reduce((sum, job) => sum + job.file.size, 0);
   const seconds = Math.round((remain / bytes) * ms / 1000);
-  if (seconds < 2) return "a few seconds";
-  if (seconds < 90) return `${seconds}s`;
-  return `${Math.round(seconds / 60)} min`;
+  if (seconds < 2) return t("a few seconds");
+  if (seconds < 90) return t("{seconds}s", { seconds });
+  return t("{minutes} min", { minutes: Math.round(seconds / 60) });
 }
 
 function fileNameFor(job) {
@@ -477,7 +489,7 @@ async function downloadAll() {
   if (!done.length || zipButton.disabled) return;
   zipButton.disabled = true;
   const previous = zipButton.textContent;
-  zipButton.textContent = "Preparing ZIP…";
+  zipButton.textContent = t("Preparing ZIP…");
   try {
     const { zipSync } = await import("fflate");
     const entries = {};
@@ -503,7 +515,7 @@ async function downloadAll() {
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 15000);
   } catch {
-    summary.textContent = "Could not build the ZIP. Download each file instead.";
+    summary.textContent = t("Could not build the ZIP. Download each file instead.");
   } finally {
     zipButton.disabled = false;
     zipButton.textContent = previous;

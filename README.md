@@ -31,3 +31,14 @@ npm run build
 ## Deploy
 
 The site is a static Vite build. Vercel detects it from this repository. `vercel.json` only turns trailing slashes off so canonical URLs stay clean.
+
+## Languages
+
+English pages at the root are the source. Translated copies live at `/fr`, `/de`, `/id`, `/it`, `/ko`, `/ms`, `/pt` (Brazilian Portuguese), `/ru`, `/es`, and `/tr`, for example `/fr/faq`.
+
+- `i18n/<lang>.json` holds each language's text, keyed by the English string (`i18n/en.json` lists them).
+- `npm run build` runs `node scripts/i18n.mjs build` first, which writes the translated pages (git-ignored) and `public/sitemap.xml`, then Vite builds everything.
+- After editing English text: `npm run i18n:extract`, translate the new keys in each language file, then `npm run i18n:check`.
+- `npm run i18n:english` refreshes the hreflang links and language menu in the English pages.
+
+Language settings (paths, hreflang, menu names) are in `scripts/i18n/config.mjs`. Run-time converter text is in `scripts/i18n/ui-strings.mjs` and is passed to `t()` in `src/main.js`.
