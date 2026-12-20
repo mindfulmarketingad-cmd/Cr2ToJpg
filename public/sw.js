@@ -1,4 +1,4 @@
-const CACHE = "cr2tojpg-shell-v2";
+const CACHE = "cr2tojpg-shell-v3";
 const PAGES = [
   "/",
   "/how-to-use",

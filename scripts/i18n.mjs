@@ -8,7 +8,8 @@
 //
 // English pages are the source. Each language file in i18n/ maps the key of
 // an English string (see keyFor) to its translation.
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { LANGS, PAGES, SITE, TRANSLATED, localRoute, localUrl } from "./i18n/config.mjs";
@@ -95,6 +96,18 @@ function switcher(page, lang, indent) {
   return block("switcher", lines, indent);
 }
 
+function footerLangs(lang, indent) {
+  const items = LANGS.map((item) => {
+    const current = item === lang ? ' aria-current="true"' : "";
+    return `  <a href="${localRoute(item, "/")}" hreflang="${item.hreflang}" lang="${item.html}"${current}>${item.name}</a>`;
+  });
+  return block(
+    "langs",
+    [`<nav class="footer-nav footer-langs no-i18n" aria-label="${lang.label}">`, ...items, `</nav>`],
+    indent,
+  );
+}
+
 function decorate(html, page, lang) {
   const url = localUrl(lang, page.route);
   let out = html.replace(/<html lang="[^"]*">/, `<html lang="${lang.html}">`);
@@ -104,6 +117,11 @@ function decorate(html, page, lang) {
   out = replaceBlock(out, "alternates", alternates(page, lang, headIndent), /<link rel="canonical"[^>]*>/);
   const navIndent = /\n([ \t]*)<nav class="nav"/.exec(out)?.[1] ?? "        ";
   out = replaceBlock(out, "switcher", switcher(page, lang, navIndent), /<nav class="nav"[\s\S]*?<\/nav>/);
+  const footerIndent = /\n([ \t]*)<p>© CR2toJPG.com<\/p>/.exec(out)?.[1] ?? "        ";
+  const langs = footerLangs(lang, footerIndent);
+  const langsRe = /<!-- i18n:langs -->[\s\S]*?<!-- \/i18n:langs -->/;
+  if (langsRe.test(out)) out = out.replace(langsRe, langs);
+  else out = out.replace(/(\n[ \t]*)<p>© CR2toJPG.com<\/p>/, `$1${langs}$1<p>© CR2toJPG.com</p>`);
   return out;
 }
 
@@ -159,6 +177,40 @@ function buildLanguage(lang, english) {
   return PAGES.length;
 }
 
+function isoDate(value) {
+  return value.toISOString().slice(0, 10);
+}
+
+function fileDate(file) {
+  try {
+    const dirty = execFileSync("git", ["status", "--porcelain", "--", file], {
+      cwd: root,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+    if (dirty) return isoDate(statSync(join(root, file)).mtime);
+    const gitDate = execFileSync("git", ["log", "-1", "--format=%cs", "--", file], {
+      cwd: root,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(gitDate)) return gitDate;
+  } catch {
+    // Fall back to the file timestamp when git history is unavailable.
+  }
+  return isoDate(statSync(join(root, file)).mtime);
+}
+
+function laterDate(a, b) {
+  return a > b ? a : b;
+}
+
+function pageLastmod(lang, page) {
+  const sourceDate = fileDate(page.file);
+  if (!lang.path) return sourceDate;
+  return laterDate(sourceDate, fileDate(`i18n/${lang.code}.json`));
+}
+
 function sitemap() {
   const lines = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'];
   const links = (page) => [
@@ -167,7 +219,13 @@ function sitemap() {
   ];
   for (const lang of LANGS) {
     for (const page of PAGES) {
-      lines.push("  <url>", `    <loc>${localUrl(lang, page.route)}</loc>`, ...links(page), "  </url>");
+      lines.push(
+        "  <url>",
+        `    <loc>${localUrl(lang, page.route)}</loc>`,
+        `    <lastmod>${pageLastmod(lang, page)}</lastmod>`,
+        ...links(page),
+        "  </url>",
+      );
     }
   }
   lines.push("</urlset>", "");

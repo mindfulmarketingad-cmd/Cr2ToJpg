@@ -49,6 +49,21 @@ const METHOD = {
   "preview-fallback": "Camera preview",
 };
 
+function track(name, params) {
+  try {
+    if (typeof window.gtag === "function") window.gtag("event", name, params);
+  } catch {
+    // Analytics must never interrupt a conversion or download.
+  }
+}
+
+function usageParams(fileCount) {
+  return {
+    file_count: fileCount,
+    conversion_mode: fileCount > 1 ? "batch" : "single",
+  };
+}
+
 pick.addEventListener("click", () => input.click());
 input.addEventListener("change", () => {
   addFiles(input.files);
@@ -305,6 +320,10 @@ function onMessage(slot, event) {
     if (message.thumb) job.thumbUrl = URL.createObjectURL(new Blob([message.thumb], { type: "image/jpeg" }));
     if (message.before) job.beforeUrl = URL.createObjectURL(new Blob([message.before], { type: "image/jpeg" }));
     render(job, { phase: "Done", progress: 100 });
+    track("cr2_convert_complete", {
+      ...usageParams(jobs.size),
+      output_format: job.ext || "jpg",
+    });
   } else if (message.type === "error") {
     finishError(job, message.message);
     return;
@@ -392,6 +411,13 @@ function render(job, patch) {
     link.href = job.url;
     link.download = job.downloadName;
     link.textContent = t("Download");
+    link.addEventListener("click", () => {
+      track("jpg_download", {
+        ...usageParams(1),
+        download_type: "single",
+        output_format: job.ext || "jpg",
+      });
+    });
     body.append(link);
   }
   row.append(body);
@@ -513,6 +539,11 @@ async function downloadAll() {
     document.body.append(link);
     link.click();
     link.remove();
+    track("jpg_download", {
+      ...usageParams(done.length),
+      download_type: "zip",
+      output_format: "zip",
+    });
     setTimeout(() => URL.revokeObjectURL(url), 15000);
   } catch {
     summary.textContent = t("Could not build the ZIP. Download each file instead.");

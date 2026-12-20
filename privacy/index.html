@@ -105,7 +105,7 @@
         <h2>Advertising</h2>
         <p>CR2toJPG.com may show advertising. The site publishes an ads.txt file naming Google as a seller for publisher pub-9332749804326149. If ads are placed on a page, the advertising partner may use cookies or similar storage under its own policy. The converter does not hand your photos to an ad network. You can refuse cookies in your browser if you prefer.</p>
         <h2>Cookies set by this site</h2>
-        <p>The converter does not set its own tracking cookies. The site uses Google Analytics to count visits and see which pages are used; Google Analytics may set cookies or use similar storage under Google's policy. A cookie could also come from another third party that the browser loads, such as an ad, if one is present. Analytics never receives your photographs, because they are never uploaded.</p>
+        <p>The converter does not set its own tracking cookies. The site uses Google Analytics and Vercel Web Analytics to count visits, converter use, and downloads; those services may set cookies or use similar storage under their own policies. Conversion events include counts such as batch size, not file names or photo contents. A cookie could also come from another third party that the browser loads, such as an ad, if one is present. Analytics never receives your photographs, because they are never uploaded.</p>
       </section>
     </main>
     <footer class="site-footer">
@@ -114,8 +114,24 @@
           <a href="/privacy" aria-current="page">Privacy</a>
           <a href="/terms">Terms</a>
         </nav>
+        <!-- i18n:langs -->
+        <nav class="footer-nav footer-langs no-i18n" aria-label="Language">
+          <a href="/" hreflang="en" lang="en" aria-current="true">English</a>
+          <a href="/fr" hreflang="fr" lang="fr">Français</a>
+          <a href="/de" hreflang="de" lang="de">Deutsch</a>
+          <a href="/id" hreflang="id" lang="id">Indonesia</a>
+          <a href="/it" hreflang="it" lang="it">Italiano</a>
+          <a href="/ko" hreflang="ko" lang="ko">한국어</a>
+          <a href="/ms" hreflang="ms" lang="ms">Bahasa Melayu</a>
+          <a href="/pt" hreflang="pt" lang="pt-BR">Português</a>
+          <a href="/ru" hreflang="ru" lang="ru">Русский</a>
+          <a href="/es" hreflang="es" lang="es">Español</a>
+          <a href="/tr" hreflang="tr" lang="tr">Türkçe</a>
+        </nav>
+        <!-- /i18n:langs -->
         <p>© CR2toJPG.com</p>
       </div>
     </footer>
+    <script type="module" src="/src/analytics.js"></script>
   </body>
 </html>
