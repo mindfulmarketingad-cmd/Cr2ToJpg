@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
@@ -32,18 +32,41 @@ function cleanDirectoryUrls() {
     }
     next();
   };
+  const serveNotFound = (file) => (req, res, next) => {
+    if (req.method !== "GET" && req.method !== "HEAD") {
+      next();
+      return;
+    }
+    const raw = (req.url || "").split("?")[0];
+    const path = raw.length > 1 ? raw.replace(/\/$/, "") : raw;
+    if (path.includes(".") || pages.has(path) || path === "/" || path === "/404.html" || path === "/404") {
+      next();
+      return;
+    }
+    const langHome = TRANSLATED.some((lang) => path === `/${lang.path}`);
+    if (langHome) {
+      next();
+      return;
+    }
+    res.statusCode = 404;
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.end(req.method === "HEAD" ? undefined : readFileSync(file));
+  };
   return {
     name: "clean-directory-urls",
     configureServer(server) {
       server.middlewares.use(rewrite);
+      server.middlewares.use(serveNotFound(resolve(root, "404.html")));
     },
     configurePreviewServer(server) {
       server.middlewares.use(rewrite);
+      server.middlewares.use(serveNotFound(resolve(root, "dist/404.html")));
     },
   };
 }
 
 export default defineConfig({
+  appType: "mpa",
   plugins: [cleanDirectoryUrls()],
   optimizeDeps: { exclude: ["flashraw"] },
   worker: { format: "es" },
@@ -62,6 +85,7 @@ export default defineConfig({
         windows: resolve(root, "cr2-to-jpg-windows/index.html"),
         batch: resolve(root, "batch-cr2-to-jpg/index.html"),
         png: resolve(root, "cr2-to-png/index.html"),
+        notFound: resolve(root, "404.html"),
         ...translatedInputs,
       },
     },

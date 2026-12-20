@@ -14,6 +14,7 @@
     "i18n:english": "node scripts/i18n.mjs english"
   },
   "dependencies": {
+    "@vercel/analytics": "^2.0.1",
     "fflate": "^0.8.4",
     "flashraw": "^0.7.0"
   },

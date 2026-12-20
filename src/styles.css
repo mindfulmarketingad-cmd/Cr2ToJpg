@@ -330,7 +330,8 @@ h1 {
     grid-template-columns: repeat(4, 1fr);
   }
 
-  .cards.features {
+  .cards.features,
+  .cards.guides {
     grid-template-columns: repeat(3, 1fr);
   }
 }
@@ -663,8 +664,58 @@ h1 {
   color: #3a362f;
 }
 
-.prose a {
+.prose a,
+.band-intro a,
+.cards a {
   color: var(--accent);
+}
+
+.cards.guides h3 {
+  margin-top: 0;
+}
+
+.faq-list {
+  display: grid;
+  gap: 12px;
+  margin: 18px auto 0;
+  max-width: 720px;
+}
+
+.faq-list article {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px 16px 16px;
+  text-align: left;
+}
+
+.faq-list h3 {
+  margin: 0 0 6px;
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.faq-list p {
+  margin: 0;
+  color: #3a362f;
+  font-size: 0.94rem;
+}
+
+.prose a.not-found-cta,
+.not-found-cta {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 8px;
+  color: #f7f4ee;
+  text-decoration: none;
+}
+
+.footer-langs {
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 42rem;
+  row-gap: 6px;
 }
 
 .prose ol,
