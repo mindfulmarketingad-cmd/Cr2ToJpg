@@ -65,9 +65,33 @@ function cleanDirectoryUrls() {
   };
 }
 
+function inlineBuiltCss() {
+  return {
+    name: "inline-built-css",
+    apply: "build",
+    enforce: "post",
+    transformIndexHtml: {
+      order: "post",
+      handler(html, ctx) {
+        const bundle = ctx.bundle;
+        if (!bundle) return html;
+        let next = html;
+        for (const [fileName, item] of Object.entries(bundle)) {
+          if (item.type !== "asset" || !fileName.endsWith(".css")) continue;
+          const source = typeof item.source === "string" ? item.source : Buffer.from(item.source).toString("utf8");
+          const escaped = fileName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+          const re = new RegExp(`<link\\b[^>]*href="[^"]*${escaped}"[^>]*>`);
+          if (re.test(next)) next = next.replace(re, `<style>${source}</style>`);
+        }
+        return next;
+      },
+    },
+  };
+}
+
 export default defineConfig({
   appType: "mpa",
-  plugins: [cleanDirectoryUrls()],
+  plugins: [cleanDirectoryUrls(), inlineBuiltCss()],
   optimizeDeps: { exclude: ["flashraw"] },
   worker: { format: "es" },
   build: {
